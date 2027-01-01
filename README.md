@@ -28,6 +28,7 @@ More: [list filtered to Pending review](screenshots/after/list-filtered-desktop.
 | Owner, area and review date were identical tags with no labels. | The owner is labelled, the date has its own place, and the area is a grey tag. | Each detail can be recognised without guessing. |
 | Every priority had a similar badge. | Only High priority has a badge, with an icon and text. On desktop it sits beside the status. | Urgent work stands out, and color is not the only signal. |
 | Titles, descriptions and details were close in size. | One type scale for page titles, section titles, release titles and supporting text. | Both pages are easier to scan. |
+| Boxes sat inside boxes, with borders and purple accents everywhere. | One card per group with thin dividers, softer corners, a calmer palette, and color kept mainly for status and actions. Buttons, fields and rows have hover states. | Less visual noise, so the content and the status colors stand out. |
 | Only the title opened a release. | The whole row opens it. | A larger target, especially on touch screens. |
 
 I first removed the Status dropdown because the counts do the same job. I then brought it back, next to search and in sync with the counts, because it will still be useful when the list is longer.
