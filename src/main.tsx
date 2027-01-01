@@ -167,7 +167,7 @@ function App() {
                           <a className="release-link" href={`#/releases/${item.id}`}>{item.title}</a>
                           <p className="description">{item.description}</p>
                           <div className="row-meta">
-                            <PriorityLabel priority={item.priority} />
+                            <span className="priority-inline"><PriorityLabel priority={item.priority} /></span>
                             <span>Owner: <strong>{item.owner}</strong></span>
                             <span>{item.area}</span>
                           </div>
@@ -176,6 +176,7 @@ function App() {
                           <span>Review date</span>
                           <strong><DateLabel date={item.reviewDate} /></strong>
                         </p>
+                        <div className="priority-column"><PriorityLabel priority={item.priority} /></div>
                         <div className="row-status"><StatusBadge status={currentStatus(item, reviews)} /></div>
                       </li>
                     ))}

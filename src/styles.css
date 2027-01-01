@@ -115,7 +115,7 @@ button { cursor: pointer; }
   border-radius: 5px;
   display: grid;
   gap: 8px 16px;
-  grid-template-columns: minmax(0, 1fr) 104px 140px;
+  grid-template-columns: minmax(0, 1fr) 104px 112px 136px;
   padding: 12px 14px;
   position: relative;
 }
@@ -131,7 +131,8 @@ button { cursor: pointer; }
 .row-meta strong { color: #23243c; }
 .review-date span { color: var(--muted); display: block; font-size: 0.78rem; }
 .review-date strong { font-size: 0.95rem; white-space: nowrap; }
-.row-status { text-align: right; }
+/* Priority sits beside the status on wide screens and with the owner on narrow ones. */
+.priority-inline { display: none; }
 .row-badges { align-items: center; display: flex; flex-wrap: wrap; gap: 6px 10px; }
 .badge { border: 1px solid #d5d8e3; border-radius: 12px; display: inline-block; font-size: 0.75rem; padding: 2px 7px; }
 .badge[data-status="Pending review"] { background: #ede8ff; border-color: #ded6fc; color: #49347e; }
@@ -176,7 +177,10 @@ button { cursor: pointer; }
 .comments .badge { margin-top: 5px; }
 .comments p { font-size: 0.86rem; margin-top: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
 
-@media (max-width: 850px) {
+@media (max-width: 1000px) {
+  .priority-inline { display: inline; }
+  .priority-column { display: none; }
+  .row-status { text-align: right; }
   .release-row { grid-template-columns: minmax(0, 1fr) auto; }
   .release-main { grid-column: 1 / -1; }
   .review-date { align-items: baseline; display: flex; gap: 6px; }
