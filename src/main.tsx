@@ -155,6 +155,13 @@ function App() {
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </label>
+                  <label>
+                    Status
+                    <select value={filter} onChange={(event) => setFilter(event.target.value as Status | '')}>
+                      <option value="">All statuses</option>
+                      {statusFilters.map((status) => <option key={status}>{status}</option>)}
+                    </select>
+                  </label>
                 </div>
                 <p className="result-count" role="status">
                   {visibleReleases.length} of {releases.length} releases{filter && ` · ${filter}`}
@@ -169,7 +176,7 @@ function App() {
                           <div className="row-meta">
                             <span className="priority-inline"><PriorityLabel priority={item.priority} /></span>
                             <span>Owner: <strong>{item.owner}</strong></span>
-                            <span>{item.area}</span>
+                            <span className="area-tag">{item.area}</span>
                           </div>
                         </div>
                         <p className="review-date">
