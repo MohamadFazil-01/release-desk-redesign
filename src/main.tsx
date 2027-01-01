@@ -22,6 +22,18 @@ function StatusBadge({ status }: { status: Status }) {
   return <span className="badge" data-status={status}>{status}</span>;
 }
 
+function PriorityLabel({ priority }: { priority: Release['priority'] }) {
+  if (priority !== 'High') return <span className="priority">{priority} priority</span>;
+  return (
+    <span className="badge priority-high">
+      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+        <path d="M6 1.5v9M2 5.5l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      High priority
+    </span>
+  );
+}
+
 interface StatusFilterProps {
   label: string;
   count: number;
@@ -73,7 +85,10 @@ function App() {
     const matchesStatus = filter === '' || currentStatus(item, reviews) === filter;
     const text = [item.title, item.id, item.owner, item.area, item.description].join(' ').toLowerCase();
     return matchesStatus && text.includes(query);
-  });
+  }).sort((a, b) => (
+    statusFilters.indexOf(currentStatus(a, reviews)) - statusFilters.indexOf(currentStatus(b, reviews))
+    || a.reviewDate.localeCompare(b.reviewDate)
+  ));
 
   useEffect(() => {
     document.title = release ? `${release.title} | Release Desk` : 'Release Desk';
@@ -148,19 +163,20 @@ function App() {
                   <ul className="release-list">
                     {visibleReleases.map((item) => (
                       <li className="release-row" key={item.id}>
-                        <div>
+                        <div className="release-main">
                           <a className="release-link" href={`#/releases/${item.id}`}>{item.title}</a>
                           <p className="description">{item.description}</p>
                           <div className="row-meta">
-                            <span>{item.owner}</span>
+                            <PriorityLabel priority={item.priority} />
+                            <span>Owner: <strong>{item.owner}</strong></span>
                             <span>{item.area}</span>
-                            <span>Review <DateLabel date={item.reviewDate} /></span>
                           </div>
                         </div>
-                        <div className="row-badges">
-                          <span className="badge priority" data-priority={item.priority}>{item.priority} priority</span>
-                          <StatusBadge status={currentStatus(item, reviews)} />
-                        </div>
+                        <p className="review-date">
+                          <span>Review date</span>
+                          <strong><DateLabel date={item.reviewDate} /></strong>
+                        </p>
+                        <div className="row-status"><StatusBadge status={currentStatus(item, reviews)} /></div>
                       </li>
                     ))}
                   </ul>
@@ -220,7 +236,7 @@ function ReleaseDetail({ release }: { release: Release }) {
         <p>{release.description}</p>
         <div className="row-badges">
           <StatusBadge status={currentStatus(release, reviews)} />
-          <span className="badge priority" data-priority={release.priority}>{release.priority} priority</span>
+          <PriorityLabel priority={release.priority} />
         </div>
       </header>
       <div className="detail-grid">
