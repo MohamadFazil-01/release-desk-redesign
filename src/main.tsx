@@ -1,10 +1,13 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { releases, statuses } from './releases';
+import { releases } from './releases';
 import type { Decision, Release, Status } from './releases';
 import { currentStatus, recordReview, resetReviews, useReviews } from './reviews';
 import './styles.css';
+
+// Ordered by what needs a reviewer's attention first.
+const statusFilters: Status[] = ['Pending review', 'Changes requested', 'Draft', 'Approved'];
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
@@ -17,6 +20,30 @@ function DateLabel({ date }: { date: string }) {
 
 function StatusBadge({ status }: { status: Status }) {
   return <span className="badge" data-status={status}>{status}</span>;
+}
+
+interface StatusFilterProps {
+  label: string;
+  count: number;
+  selected: boolean;
+  onSelect: () => void;
+  status?: Status;
+}
+
+function StatusFilter({ label, count, selected, onSelect, status }: StatusFilterProps) {
+  return (
+    <button
+      type="button"
+      className="panel stat"
+      data-status={status}
+      data-empty={count === 0 || undefined}
+      aria-pressed={selected}
+      onClick={onSelect}
+    >
+      <span>{label}</span>
+      <strong>{count}</strong>
+    </button>
+  );
 }
 
 function useRoute() {
@@ -35,7 +62,7 @@ function App() {
   const route = useRoute();
   const reviews = useReviews();
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState<Status | ''>('');
   const [resetNotice, setResetNotice] = useState('');
   const main = useRef<HTMLElement>(null);
 
@@ -84,14 +111,24 @@ function App() {
                 <h1 tabIndex={-1}>Release overview</h1>
                 <p>Track upcoming product changes and review decisions.</p>
               </div>
-              <section className="summary" aria-label="Release counts">
-                {statuses.map((status) => (
-                  <div className="panel stat" key={status}>
-                    <span>{status}</span>
-                    <strong>{releases.filter((item) => currentStatus(item, reviews) === status).length}</strong>
-                  </div>
+              <div className="summary" role="group" aria-label="Filter releases by status">
+                <StatusFilter
+                  label="All releases"
+                  count={releases.length}
+                  selected={filter === ''}
+                  onSelect={() => setFilter('')}
+                />
+                {statusFilters.map((status) => (
+                  <StatusFilter
+                    key={status}
+                    label={status}
+                    status={status}
+                    count={releases.filter((item) => currentStatus(item, reviews) === status).length}
+                    selected={filter === status}
+                    onSelect={() => setFilter(filter === status ? '' : status)}
+                  />
                 ))}
-              </section>
+              </div>
               <section className="panel list-panel" aria-label="Releases">
                 <div className="filters">
                   <label>
@@ -103,16 +140,9 @@ function App() {
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </label>
-                  <label>
-                    Status
-                    <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-                      <option value="">All statuses</option>
-                      {statuses.map((status) => <option key={status}>{status}</option>)}
-                    </select>
-                  </label>
                 </div>
                 <p className="result-count" role="status">
-                  {visibleReleases.length} of {releases.length} releases
+                  {visibleReleases.length} of {releases.length} releases{filter && ` · ${filter}`}
                 </p>
                 {visibleReleases.length ? (
                   <ul className="release-list">
